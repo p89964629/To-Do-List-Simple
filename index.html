@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>To-Do List Dinâmica</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f4f7f8;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 2rem;
+  }
+  .todo-container {
+    background: white;
+    padding: 1.5rem 2rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    width: 100%;
+    max-width: 400px;
+  }
+  h1 {
+    text-align: center;
+    margin-bottom: 1rem;
+    color: #333;
+  }
+  form {
+    display: flex;
+    margin-bottom: 1rem;
+  }
+  input[type="text"] {
+    flex: 1;
+    padding: 0.6rem 1rem;
+    border: 1px solid #ccc;
+    border-radius: 4px 0 0 4px;
+    font-size: 1rem;
+    outline: none;
+  }
+  button.add-btn {
+    background: #4a90e2;
+    border: none;
+    color: white;
+    padding: 0 1.2rem;
+    font-size: 1.2rem;
+    cursor: pointer;
+    border-radius: 0 4px 4px 0;
+    transition: background-color 0.3s ease;
+  }
+  button.add-btn:hover {
+    background: #357ABD;
+  }
+  ul {
+    list-style: none;
+    padding-left: 0;
+  }
+  li {
+    background: #fafafa;
+    padding: 0.8rem 1rem;
+    margin-bottom: 0.6rem;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+  li.completed span {
+    text-decoration: line-through;
+    color: #888;
+  }
+  li span {
+    flex: 1;
+    cursor: pointer;
+  }
+  button.delete-btn {
+    background: transparent;
+    border: none;
+    color: #e74c3c;
+    font-size: 1.1rem;
+    cursor: pointer;
+    padding-left: 1rem;
+    transition: color 0.2s ease;
+  }
+  button.delete-btn:hover {
+    color: #c0392b;
+  }
+</style>
+</head>
+<body>
+
+<div class="todo-container">
+  <h1>To-Do List</h1>
+  <form id="todo-form">
+    <input type="text" id="todo-input" placeholder="Adicione uma nova tarefa" autocomplete="off" required />
+    <button type="submit" class="add-btn" title="Adicionar tarefa">+</button>
+  </form>
+  <ul id="todo-list"></ul>
+</div>
+
+<script>
+  const form = document.getElementById('todo-form');
+  const input = document.getElementById('todo-input');
+  const list = document.getElementById('todo-list');
+
+  // Carregar tarefas do localStorage
+  let todos = JSON.parse(localStorage.getItem('todos')) || [];
+
+  function saveTodos() {
+    localStorage.setItem('todos', JSON.stringify(todos));
+  }
+
+  function renderTodos() {
+    list.innerHTML = '';
+    todos.forEach((todo, index) => {
+      const li = document.createElement('li');
+      li.className = todo.completed ? 'completed' : '';
+      
+      const span = document.createElement('span');
+      span.textContent = todo.text;
+      span.title = 'Clique para marcar como concluída';
+      span.onclick = () => toggleComplete(index);
+
+      const delBtn = document.createElement('button');
+      delBtn.innerHTML = '&times;';
+      delBtn.className = 'delete-btn';
+      delBtn.title = 'Excluir tarefa';
+      delBtn.onclick = () => deleteTodo(index);
+
+      li.appendChild(span);
+      li.appendChild(delBtn);
+      list.appendChild(li);
+    });
+  }
+
+  function addTodo(text) {
+    todos.push({ text, completed: false });
+    saveTodos();
+    renderTodos();
+  }
+
+  function toggleComplete(index) {
+    todos[index].completed = !todos[index].completed;
+    saveTodos();
+    renderTodos();
+  }
+
+  function deleteTodo(index) {
+    todos.splice(index, 1);
+    saveTodos();
+    renderTodos();
+  }
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const text = input.value.trim();
+    if (text) {
+      addTodo(text);
+      input.value = '';
+      input.focus();
+    }
+  });
+
+  // Renderiza a lista ao carregar a página
+  renderTodos();
+</script>
+
+</body>
+</html>
